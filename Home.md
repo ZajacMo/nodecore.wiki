@@ -993,26 +993,51 @@ Stick (下)
 → Staff (firestick=2)
 ```
 
-#### 制作木工具链（完整步骤）
+#### 起始工具链：Wooden Adze 是关键
 
-**步骤1：获取 Plank**
+NodeCore 的起始有一个经典的设计：**你需要一个 choppy 工具来获取 Plank，但 Plank 又是制作 choppy 工具的材料**。游戏通过 **Wooden Adze** 打破了这个循环。
+
+**步骤1：获取初始 Stick**
 ```
-手持 Hatchet (任意等级的斧头)
-锤击 Log (原木，端面朝上放置)
+空手挖掘 Leaves (树叶, snappy=1)
+→ 概率掉落 Stick (木棍) 和 Eggcorn (橡子)
+```
+> Leaves 是 NodeCore 中最容易获取的资源，空手即可挖掘。多挖几棵树获取足够的 Stick。
+
+**步骤2：制作 Staff**
+```
+Stick (上)
+Stick (下)
+→ Staff (长棍, firestick=2)
+```
+
+**步骤3：制作 Wooden Adze（第一个 choppy 工具！）**
+```
+Stick (上)
+Staff (下)
+→ Wooden Adze (木锛, choppy=1, crumbly=2, firestick=2)
+```
+> **这是最关键的一步**。Wooden Adze 具有 `choppy=1`，恰好满足劈开 Tree Trunk 所需的最低要求。同时它还有 `crumbly=2`（可挖土）和 `firestick=2`（可点火）。
+
+**步骤4：获取 Plank**
+```
+手持 Wooden Adze (choppy=1)
+锤击 Tree Trunk (树干, 端面朝下放置/向下锤击)
 → 4x Wooden Plank
 ```
-> 早期没有 Hatchet 时，可以空手挖掘 Leaves 找自然掉落的 Stick，用 Stick×Staff 点火后尽快制作木 Hatchet
+> 注意：Adze 劈开树干需要**向下锤击**（dir.y = -1），或任意方向但有 solid backstop 支撑。将树干垂直放置，从上方锤击即可。
 
-**步骤2：获取 Stick（批量）**
+**步骤5：批量获取 Stick**
 ```
-手持 Mallet (锤子，thumpy≥3)
+手持 Wooden Mallet (thumpy≥3)
 锤击 Plank
 → 2x Stick (每次，重复4次共8根)
 ```
+> 早期只有 Wooden Mallet (thumpy=2) 时无法 bash Plank。需要等升级石工具（Stone Mallet, thumpy=3）后才能批量生产 Stick。
 
-**步骤3：雕刻工具头链**
+**步骤6：雕刻工具头链**
 ```
-手持 choppy=1 工具（如 Hatchet）
+手持 choppy=1 工具（Wooden Adze 或 Wooden Hatchet）
 Plank → Wooden Mallet Head + 2x Stick
   → Wooden Spade Head + Stick
     → Wooden Hatchet Head + Stick
@@ -1021,7 +1046,7 @@ Plank → Wooden Mallet Head + 2x Stick
 ```
 > 每次锤击都会变形为下一个工具头，并返还 Stick。这是 NodeCore 最独特的设计之一。
 
-**步骤4：装配工具**
+**步骤7：装配工具**
 ```
 工具头 (主手)
 Staff (副手，即主手正下方的背包格)
@@ -1029,11 +1054,13 @@ Staff (副手，即主手正下方的背包格)
 ```
 
 #### 推荐的早期工具优先级
-1. **Wooden Mallet**（thumpy=2）— 敲击、压实、锻造基础操作
-2. **Wooden Hatchet**（choppy=2）— 砍树、制作 Plank
-3. **Wooden Spade**（crumbly=2）— 挖土、沙、砾石
-4. **Wooden Pick**（cracky=2）— 挖掘石头（终于可以挖石头了！）
-5. **Wooden Adze**（choppy=1 + crumbly=2）— 综合工具，可做 firestick
+| 优先级 | 工具 | 作用 | 制作前提 |
+|--------|------|------|---------|
+| 1 | **Wooden Adze** | choppy=1 + crumbly=2 + firestick=2 | Stick + Staff |
+| 2 | **Wooden Mallet** | thumpy=2 | Mallet Head + Staff |
+| 3 | **Wooden Spade** | crumbly=2 | Spade Head + Staff |
+| 4 | **Wooden Hatchet** | choppy=2 | Hatchet Head + Staff |
+| 5 | **Wooden Pick** | cracky=2 | Pick Head + Staff |
 
 ---
 
