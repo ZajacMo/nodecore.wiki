@@ -26,6 +26,8 @@
 
 ## 1. 游戏概述与核心理念
 
+> 以下各章节均附有**物品图鉴**，每个图鉴展示了该类别所有物品的纹理外观，便于快速识别。
+
 ### 1.1 与传统沙盒游戏的不同
 
 NodeCore 的设计哲学是**"发现与发明"**，玩家需要通过实验和观察来理解世界规则，而不是依赖预设的合成配方。
@@ -144,6 +146,8 @@ NodeCore 的工具分为四代：
 
 ### 3.2 木工具 (nc_woodwork)
 
+![木工具与木制品图鉴](images/atlas_nc_woodwork.png)
+
 #### 基础材料
 
 | 物品 | ID | 说明 |
@@ -186,6 +190,8 @@ Plank → Mallet Head → Spade Head → Hatchet Head → Pick Head → 2x Stick
 | Wooden Rake | Staff + 3x Adze |
 
 ### 3.3 石工具 (nc_stonework)
+
+![石工具与石制品图鉴](images/atlas_nc_stonework.png)
 
 #### 石片获取
 
@@ -298,6 +304,8 @@ Mattock 同时具有 `cracky` 和 `crumbly` 能力。
 
 ## 4. 火焰与能源
 
+![火焰与燃料图鉴](images/atlas_nc_fire.png)
+
 ### 4.1 点火系统
 
 NodeCore 没有打火石。点火方式是手持 **firestick** 组物品互相锤击：
@@ -357,6 +365,8 @@ Coal Lump (上) + Staff (下) → Torch
 
 ## 5. 冶金与热处理
 
+![火成岩图鉴](images/atlas_nc_igneous.png)
+
 ### 5.1 岩浆系统 (nc_igneous)
 
 NodeCore 的岩浆（Pumwater）既是危险也是资源。
@@ -402,6 +412,8 @@ NodeCore 的岩浆（Pumwater）既是危险也是资源。
 
 ## 6. 树木、农业与生态
 
+![树木与木材图鉴](images/atlas_nc_tree.png)
+
 ### 6.1 树木系统 (nc_tree)
 
 #### 树木结构
@@ -442,6 +454,8 @@ Tree Trunk + Leaves
 
 ### 6.3 植物生态 (nc_flora)
 
+![植物与花草图鉴](images/atlas_nc_flora.png)
+
 #### 芦苇 (Rushes)
 
 - 需要 moisture 和 soil/sand 底物
@@ -477,6 +491,8 @@ Tree Trunk + Leaves
 
 ## 7. 地形与世界生成
 
+![地形方块图鉴](images/atlas_nc_terrain.png)
+
 ### 7.1 基础地形
 
 | 节点 | ID | 特性 |
@@ -511,6 +527,8 @@ Tree Trunk + Leaves
 
 ### 8.1 玻璃与光学 (nc_optics)
 
+![光学物品图鉴](images/atlas_nc_optics.png)
+
 #### 玻璃类型
 
 | 玻璃 | 制作方法 |
@@ -533,6 +551,8 @@ Tree Trunk + Leaves
 光学系统通过 `optic_check` 检测光线方向并激活网络。
 
 ### 8.2 混凝土 (nc_concrete)
+
+![混凝土与石材图鉴](images/atlas_nc_concrete.png)
 
 #### 石材类型
 
@@ -565,6 +585,8 @@ NodeCore 有6种混凝土/砂浆：
 
 ### 8.3 门 (nc_doors)
 
+![门与面板图鉴](images/atlas_nc_doors.png)
+
 #### 门的类型
 
 | 门 | 基础材料 | 门轴 |
@@ -588,6 +610,8 @@ Panel + 手持 Staff/Rod 右键 → Door
 - 透镜光线照射门会触发烧蚀，推动门
 
 ### 8.4 Lux 水晶系统 (nc_lux)
+
+![Lux水晶图鉴](images/atlas_nc_lux.png)
 
 #### Lux 矿石
 
@@ -622,6 +646,8 @@ Chromatic Glass + Tote Handle → Lantern (lamp0)
 
 ### 8.6 海绵 (nc_sponge)
 
+![海绵图鉴](images/atlas_nc_sponge.png)
+
 | 类型 | 特性 |
 |------|------|
 | Sponge | 自动吸收周围水源变为湿海绵 |
@@ -633,6 +659,8 @@ Chromatic Glass + Tote Handle → Lantern (lamp0)
 
 ### 8.7 便携存储 (nc_tote)
 
+![便携存储图鉴](images/atlas_nc_tote.png)
+
 ```
 Lode Form (空) + Lode Frame (Annealed) → Tote Handle
 ```
@@ -643,6 +671,8 @@ Lode Form (空) + Lode Frame (Annealed) → Tote Handle
 - 燃烧时只弹出可燃物品
 
 ### 8.8 书写系统 (nc_writing)
+
+![书写与符号图鉴](images/atlas_nc_writing.png)
 
 #### 木炭符号
 
@@ -672,7 +702,11 @@ Lode Form (空) + Lode Frame (Annealed) → Tote Handle
 
 ## 9. 完整物品百科
 
+> 以下各小节均附有对应模组的**物品纹理图鉴**，可快速浏览该类别所有物品的外观。
+
 ### 9.1 地形 (nc_terrain)
+
+![地形图鉴](images/atlas_nc_terrain.png)
 
 | 物品/节点 | ID | 类型 | 关键属性 |
 |-----------|-----|------|---------|
@@ -690,12 +724,16 @@ Lode Form (空) + Lode Frame (Annealed) → Tote Handle
 
 ### 9.2 火成岩 (nc_igneous)
 
+![火成岩图鉴](images/atlas_nc_igneous.png)
+
 | 物品/节点 | ID | 类型 | 关键属性 |
 |-----------|-----|------|---------|
 | Amalgamation | `nc_igneous:amalgam` | Node | cracky=1, igniter=1, amalgam=1 |
 | Pumice | `nc_igneous:pumice` | Node | snappy=2, cracky=2, destroy_on_dig=true |
 
 ### 9.3 树木 (nc_tree)
+
+![树木图鉴](images/atlas_nc_tree.png)
 
 | 物品/节点 | ID | 类型 | 关键属性 |
 |-----------|-----|------|---------|
@@ -711,6 +749,8 @@ Lode Form (空) + Lode Frame (Annealed) → Tote Handle
 
 ### 9.4 植物 (nc_flora)
 
+![植物图鉴](images/atlas_nc_flora.png)
+
 | 物品/节点 | ID | 类型 | 关键属性 |
 |-----------|-----|------|---------|
 | Rush | `nc_flora:rush` | Node | snappy=1, flammable=3 |
@@ -722,6 +762,8 @@ Lode Form (空) + Lode Frame (Annealed) → Tote Handle
 | Wicker | `nc_flora:wicker` | Node | choppy=1, fire_fuel=5 |
 
 ### 9.5 木工 (nc_woodwork)
+
+![木工图鉴](images/atlas_nc_woodwork.png)
 
 | 物品/节点 | ID | 类型 | 关键属性 |
 |-----------|-----|------|---------|
@@ -745,6 +787,8 @@ Lode Form (空) + Lode Frame (Annealed) → Tote Handle
 
 ### 9.6 石工 (nc_stonework)
 
+![石工图鉴](images/atlas_nc_stonework.png)
+
 | 物品/节点 | ID | 类型 | 关键属性 |
 |-----------|-----|------|---------|
 | Stone Chip | `nc_stonework:chip` | Item | — |
@@ -757,6 +801,8 @@ Lode Form (空) + Lode Frame (Annealed) → Tote Handle
 | Stone Pick | `nc_stonework:tool_pick` | Tool | cracky=3 |
 
 ### 9.7 Lode 金属 (nc_lode)
+
+![Lode金属图鉴](images/atlas_nc_lode.png)
 
 | 物品/节点 | ID | 类型 | 关键属性 |
 |-----------|-----|------|---------|
@@ -785,6 +831,8 @@ Lode Form (空) + Lode Frame (Annealed) → Tote Handle
 
 ### 9.8 火焰 (nc_fire)
 
+![火焰图鉴](images/atlas_nc_fire.png)
+
 | 物品/节点 | ID | 类型 | 关键属性 |
 |-----------|-----|------|---------|
 | Ash Lump | `nc_fire:lump_ash` | Item | — |
@@ -796,12 +844,16 @@ Lode Form (空) + Lode Frame (Annealed) → Tote Handle
 
 ### 9.9 火把 (nc_torch)
 
+![火把图鉴](images/atlas_nc_torch.png)
+
 | 物品/节点 | ID | 类型 | 关键属性 |
 |-----------|-----|------|---------|
 | Torch | `nc_torch:torch` | Node | firestick=3, flammable=1 |
 | Lit Torch 1-4 | `nc_torch:torch_lit_1~4` | Node | light=7~4, stack_max=1 |
 
 ### 9.10 光学 (nc_optics)
+
+![光学图鉴](images/atlas_nc_optics.png)
 
 | 物品/节点 | ID | 类型 | 关键属性 |
 |-----------|-----|------|---------|
@@ -820,6 +872,8 @@ Lode Form (空) + Lode Frame (Annealed) → Tote Handle
 
 ### 9.11 混凝土 (nc_concrete)
 
+![混凝土图鉴](images/atlas_nc_concrete.png)
+
 | 物品/节点 | ID | 类型 | 关键属性 |
 |-----------|-----|------|---------|
 | Sandstone | `nc_concrete:sandstone` | Node | cracky=1, sandstone=1 |
@@ -832,6 +886,8 @@ Lode Form (空) + Lode Frame (Annealed) → Tote Handle
 | Stylus | `nc_concrete:stylus` | Tool | scratchy=3 |
 
 ### 9.12 Lux 水晶 (nc_lux)
+
+![Lux水晶图鉴](images/atlas_nc_lux.png)
 
 | 物品/节点 | ID | 类型 | 关键属性 |
 |-----------|-----|------|---------|
@@ -847,6 +903,8 @@ Lode Form (空) + Lode Frame (Annealed) → Tote Handle
 | Lux Adze | `nc_lux:adze_*` | Tool | lux_tool=1, +1/+2 |
 
 ### 9.13 其他物品
+
+![海绵图鉴](images/atlas_nc_sponge.png) ![便携存储图鉴](images/atlas_nc_tote.png) ![书写图鉴](images/atlas_nc_writing.png) ![门图鉴](images/atlas_nc_doors.png)
 
 | 物品/节点 | ID | 类型 | 关键属性 |
 |-----------|-----|------|---------|
