@@ -924,49 +924,524 @@ Lode Form (空) + Lode Frame (Annealed) → Tote Handle
 
 ## 10. 生存进阶路线
 
-### 10.1 第一阶段：石器时代
+NodeCore 的生存没有直观的教程指引，所有机制都需要玩家通过实验逐步理解。以下路线基于代码中的具体数值设计，按阶段详细拆解从"空手出生"到"建立完整冶金与光学系统"的完整流程。
 
-1. **出生**：空手可以挖掘 crumbly/snappy/thumpy=1 的方块
-2. **获取 Stick**：找到树木，挖掘 Leaves 获得 Stick，或挖掘 Stump 获得大量 Stick
-3. **制作 Staff**：2x Stick 上下堆叠
-4. **生火**：手持 Stick 锤击另一个 Stick，概率点燃火焰
-5. **制作木工具**：
-   - 将 Log 端面朝上，用 Hatchet 锤击获得 Plank
-   - 用 Plank 雕刻工具头链，装配 Staff
-6. **升级石工具**：获取 Stone Chip，升级木工具为石工具
+---
 
-### 10.2 第二阶段：金属时代
+### 10.1 阶段零：出生与初始探索（第0-5分钟）
 
-1. **寻找 Lode Ore**：地下挖掘，寻找 Lode Stone/Ore
-2. **冶炼 Prill**：
-   - Lode Cobble 在火焰旁加热 → Hot Cobble
-   - 悬空放置让热量流失 → 获得 Hot Prill
-3. **建立铁砧**：在地下建立锻造点，下方放置 Hot Stone 或 Lode Block
-4. **锻造 Bar 和 Rod**：在铁砧上锤击 Prill
-5. **制作 Tongs**：安全搬运 Hot Lode
-6. **锻造工具头**：在铁砧上锻造 Mallet→Spade→Hatchet→Pick Head
-7. **淬火工具**：将 Hot 工具头接触冷却剂 → Tempered（最强状态）
+#### 出生状态
+- **生命值**：8/8 HP（无饥饿系统）
+- **背包**：8格主背包，无合成界面
+- **空手能力**：`crumbly=1`, `snappy=1`, `thumpy=1`, `cuddly=3`
+  - 可以挖掘泥土、沙砾、沙子、树叶
+  - **无法挖掘石头**（需要 cracky≥2）
+- **碰撞箱**：高度1.8格，不可被其他玩家指向
+- **台阶高度**：正常1.05格，蹲下时0.001格（防止边缘滑落）
 
-### 10.3 第三阶段：光学与自动化
+#### 移动技巧（尽早掌握）
 
-1. **制作玻璃**：沙子加热 → 熔融玻璃 → 冷却
-2. **制作透镜/棱镜**：加工彩色玻璃
-3. **建立光学网络**：用透镜传递光线，自动点燃远处可燃物
-4. **探索 Lux**：在深层地下寻找 Lux Stone
-5. **升级 Lux 工具**：将 Lode 工具浸泡在 Flux 中（高风险高回报）
-6. **制作灯笼**：在 Lux Flux 附近充电，获得持久光源
+| 技巧 | 操作 | 效果 |
+|------|------|------|
+| **Autorun 自动加速** | 连续按住前进2秒 | 4秒内速度从1.25倍平滑提升至**2.5倍**；受伤会重置计时 |
+| **高跳 High Jump** | 蹲下 + 按住跳跃蓄力 → 松开 | 获得额外 **+5 Y轴速度**，用于跳上1格高障碍 |
+| **远跳 Long Jump** | 速度≥1.3时，Sneak蓄力 + 跳跃 | 基于当前速度获得大幅水平冲刺；冷却4秒 |
+| **Zoom Focus** | 静止时按缩放键 | FOV从60°逐步缩小，便于远距离观察 |
 
-### 10.4 生存技巧
+> **重要**：Autorun 是 NodeCore 最核心的移动机制。学会保持连续行走可以大幅提高效率。受伤（包括跌落）会打断 Autorun 计时器。
 
-| 技巧 | 说明 |
+#### 首要目标：获取 Stick
+1. 寻找树木（树叶 canopy、树干 trunk、树桩 stump）
+2. **空手挖掘树叶**（`snappy=1`）：50%概率掉落 Leaves（松散），另有概率掉落 Stick 和 Eggcorn
+3. **空手挖掘树桩**（`choppy=4`无法空手挖）：需要至少 choppy=1 的工具，早期建议找已暴露在外的 Stump 或用其他方式获取 Stick
+4. 实际最快方式：寻找地面上自然掉落的 Stick，或用空手挖掘大量树叶
+
+#### 第一个夜晚的准备
+- NodeCore 没有敌对生物，夜晚的黑暗不会直接致命
+- 但**没有光源将完全看不见**，且火把是唯一的早期便携光源
+- **优先获取至少4-6根 Stick**，这是后续一切的基础
+
+---
+
+### 10.2 阶段一：点火与木工具（第5-20分钟）
+
+#### 点火系统（核心中的核心）
+
+NodeCore **没有打火石**。点火方式只有一种：**手持 firestick 组物品互相锤击**。
+
+| firestick 等级 | 物品 | 说明 |
+|---------------|------|------|
+| 1 | Stick (`nc_tree:stick`) | 最基础的火源 |
+| 2 | Staff (`nc_woodwork:staff`) / Wooden Adze | 较高的点火成功率 |
+| 3 | Torch (`nc_torch:torch`) | 最高的点火成功率 |
+
+**点火成功率公式**：`成功率 = (firestick_A × firestick_B) / 4`
+
+| 组合 | 计算 | 成功率 |
+|------|------|--------|
+| Stick × Stick | 1×1 = 1 → 1/4 | **25%** |
+| Stick × Staff | 1×2 = 2 → 2/4 | **50%** |
+| Staff × Staff | 2×2 = 4 → 4/4 | **100%** |
+| Stick × Torch | 1×3 = 3 → 3/4 | **75%** |
+
+> **关键提示**：点火失败时会有烟雾粒子效果并消耗1个手持物品。强烈建议**先制作 Staff**（2根 Stick 上下堆叠），然后用 Staff×Staff 实现100%点火成功率。
+
+#### 制作 Staff
+```
+Stick (上)
+Stick (下)
+→ Staff (firestick=2)
+```
+
+#### 制作木工具链（完整步骤）
+
+**步骤1：获取 Plank**
+```
+手持 Hatchet (任意等级的斧头)
+锤击 Log (原木，端面朝上放置)
+→ 4x Wooden Plank
+```
+> 早期没有 Hatchet 时，可以空手挖掘 Leaves 找自然掉落的 Stick，用 Stick×Staff 点火后尽快制作木 Hatchet
+
+**步骤2：获取 Stick（批量）**
+```
+手持 Mallet (锤子，thumpy≥3)
+锤击 Plank
+→ 2x Stick (每次，重复4次共8根)
+```
+
+**步骤3：雕刻工具头链**
+```
+手持 choppy=1 工具（如 Hatchet）
+Plank → Wooden Mallet Head + 2x Stick
+  → Wooden Spade Head + Stick
+    → Wooden Hatchet Head + Stick
+      → Wooden Pick Head + 2x Stick
+        → 2x Stick
+```
+> 每次锤击都会变形为下一个工具头，并返还 Stick。这是 NodeCore 最独特的设计之一。
+
+**步骤4：装配工具**
+```
+工具头 (主手)
+Staff (副手，即主手正下方的背包格)
+→ 完整工具
+```
+
+#### 推荐的早期工具优先级
+1. **Wooden Mallet**（thumpy=2）— 敲击、压实、锻造基础操作
+2. **Wooden Hatchet**（choppy=2）— 砍树、制作 Plank
+3. **Wooden Spade**（crumbly=2）— 挖土、沙、砾石
+4. **Wooden Pick**（cracky=2）— 挖掘石头（终于可以挖石头了！）
+5. **Wooden Adze**（choppy=1 + crumbly=2）— 综合工具，可做 firestick
+
+---
+
+### 10.3 阶段二：深入地下与石工具（第20-45分钟）
+
+#### 地层系统（Strata）
+- 海平面以上至 -64 层：普通 Stone（`cracky=2`）
+- **-64 层以下**：开始出现 **Hard Stone**，每向下 **128 格**增加一层硬度
+- Hard Stone 共 7 层：`hard_stone_1`（`cracky=3`）→ `hard_stone_7`（`cracky=9`）
+
+> **策略**：早期不需要深入 -64 以下，普通地表的 Stone 和地下浅层已足够获取 Cobble、Gravel 和 Lode Ore。
+
+#### 升级石工具（关键提升）
+
+**步骤1：获取 Stone Chip**
+```
+手持 Pick (cracky≥2)
+锤击 Cobble (松散圆石)
+→ Gravel + 4x Stone Chip
+```
+或：
+```
+手持 Pick (cracky≥4)
+锤击紧实 Cobble
+→ Gravel + 4x Stone Chip
+```
+
+**步骤2：制作碎石 Adze**
+```
+手持 Wooden Adze + Gravel (作为 wield)
+→ Graveled Adze (choppy=2, crumbly=2)
+```
+> 使用后返还 Wooden Adze。这是一个临时增强工具。
+
+**步骤3：升级石工具**
+```
+手持木工具（wear=0.05，即稍微使用过的）
+手持 Stone Chip 锤击
+→ Stone-Tipped Tool
+```
+| 木工具 | 石工具 | 能力提升 |
+|--------|--------|---------|
+| Wooden Mallet (thumpy=2) | Stone Mallet (thumpy=3) | +1 |
+| Wooden Spade (crumbly=2) | Stone Spade (crumbly=3) | +1 |
+| Wooden Hatchet (choppy=2) | Stone Hatchet (choppy=3) | +1 |
+| Wooden Pick (cracky=2) | Stone Pick (cracky=3) | +1 |
+
+> **关键**：石工具损坏后**返还木工具**（`wears_to` 机制），所以不会完全损失。
+
+#### 点火与燃料系统
+
+**维持火焰**：
+- Fire 节点需要周围有 `flammable` 组物品维持
+- 火焰通过 `nc.fire_check_ignite` 检查周围可燃物并传播
+- Ember（余烬）有 8 个等级（ember1~ember8），等级越高燃料越多
+
+**木炭制作链**：
+```
+木材/可燃物 → 在火焰中燃烧 → Charcoal (coal1~coal8)
+Charcoal Block → choppy=1 锤击 → Coal Lump + Ash Lump
+8x Coal Lump → thumpy=2 锤击 → coal8 (大木炭块)
+```
+
+**制作火把**：
+```
+Coal Lump (上)
+Staff (下)
+→ Torch (基础寿命 120 秒，带随机波动)
+```
+
+> **火把管理**：
+> - 寿命到期或遇水/雨熄灭，掉落 Ash Lump
+> - 点燃的火把每6秒检查周围可燃物并可能引燃
+> - 手持点燃火把有 10%/秒 概率点燃前方
+> - 尽早建立室内点火源，减少火把消耗
+
+---
+
+### 10.4 阶段三：农业与树木种植（并行进行）
+
+#### 树木种植系统
+
+NodeCore 的树是动态生长的，不是瞬间出现的。
+
+**种植步骤**：
+```
+手持 Eggcorn (橡子)
+手持 Dirt (泥土) 右键点击 Eggcorn
+→ Planted Eggcorn (Sprout，幼苗)
+```
+
+**生长流程与消耗**：
+
+| 阶段 | 消耗生长点 | 结果 | 条件 |
+|------|-----------|------|------|
+| Sprout → Root + Trunk Bud | **2000** | 树桩 + 树干芽 | 土壤肥力、水分、光照 |
+| Trunk Bud → Trunk + 新 Bud | **1000** | 树干 + 新芽 | 同上 |
+| Leaves Bud → Leaves + 扩散 | **1000** | 树叶 + 向四周扩散 | 同上 |
+
+**加速生长**：用 `cuddly=1` 工具（抚摸）锤击 buds 可加速生长进程。
+
+> **策略**：早期找到 Eggcorn 后立即在基地附近种植。一棵树成熟后可以持续提供 Leaves（掉 Stick）和树干。树的 `scaling_time` 为 75-90，意味着砍伐后需要较长时间才能重新生成。
+
+#### 树叶衰减（Leaf Decay）
+- 无 `leaf_decay_support`（树干/树桩）在 **5格范围** 内支撑时，树叶衰减
+- 挖掘 Leaves 时 50% 掉落 `leaves_loose`，另有概率掉落 Stick 和 Eggcorn
+
+#### 堆肥系统
+- **Peat（泥炭）**在湿润土壤环境中经 Soaking ABM 转化为 **Humus（腐殖土）**
+- Humus 是 `soil=4` 的最肥沃土壤，能显著加速植物生长
+- 用 `cuddly=1` 抚摸 Peat 可加速堆肥
+- 多余堆肥能量会传递给附近 Peat
+
+#### 花朵繁殖
+- 花朵需要 soil + moisture，否则枯萎
+- 成功时会向周围(±2格)扩散
+- 形状和颜色会根据邻近花朵变异
+- 附近有 Lux 光源时枯萎概率增加
+
+---
+
+### 10.5 阶段四：Lode 冶金系统（核心中期目标）
+
+#### Lode 矿石获取
+- **Lode Stone** 和 **Lode Ore** 存在于地下，外观与普通 Stone 不同
+- `cracky=2` 即可挖掘，掉落 **Lode Cobble**
+- 这是 NodeCore 最核心的金属资源，相当于传统游戏的"铁"
+
+#### 温度系统（三态转换）
+
+所有 Lode 物品有三种温度状态：
+
+| 状态 | 特征 | 转换方式 | 时间 |
+|------|------|---------|------|
+| **Hot（炽热）** | 发光、高伤害、掉落时燃烧、可热锻 | 在火焰旁加热（flame=3） | **30秒** |
+| **Annealed（退火）** | 暗色、可安全手持、可锻造 | Hot 移开火焰自然冷却 | **120秒** |
+| **Tempered（淬火）** | 最硬最强、工具性能最高 | Hot 接触冷却剂（水/湿海绵） | **瞬间** |
+
+```
+Cool Lode --(火焰旁30s)--> Hot --(无火120s)--> Annealed
+                                    |
+                                    +--(冷却剂)--> Tempered
+```
+
+> **安全警告**：
+> - Hot Lode 会造成 `damage_touch=1`（接触伤害）和 `damage_radiant`（辐射伤害）
+> - 辐射检测距离 **8格**，随距离平方衰减
+> - **唯一安全搬运 Hot Lode 的工具是 Tongs（钳子）**
+
+#### 完整冶炼流程
+
+**步骤1：加热 Lode Cobble**
+```
+Lode Cobble 放置在火焰旁（flame=3范围内）
+等待 30 秒
+→ Glowing Lode Cobble (Hot)
+```
+
+**步骤2：获取 Prill**
+```
+Hot Lode Cobble 悬空放置（下方无方块）
+热量自然流失
+→ 普通 Cobble + 1~2x Hot Prill
+```
+
+**步骤3：建立铁砧**
+- 铁砧 = 下方有 **Hot Stone** 或 **Annealed/Tempered Lode Block**
+- 在铁砧上可用 **thumpy=3** 进行锻造
+
+**步骤4：锻造 Bar**
+```
+手持 Prill (Hot/Annealed)
+在铁砧上锤击 (thumpy=3)
+→ Lode Bar
+```
+
+**步骤5：锻造 Rod**
+```
+2x Bar 在铁砧上锤击
+→ Lode Rod
+```
+
+**步骤6：锻造工具头链**
+```
+3x Prill (Hot) 在铁砧上
+→ Mallet Head
+  → Spade Head + Prill
+    → Hatchet Head
+      → Pick Head + Prill
+```
+
+**步骤7：制作 Mattock（鹤嘴锄）**
+```
+Pick Head (Hot) + Spade Head (Hot) 在铁砧上
+→ Mattock Head (Hot)
+```
+> Mattock 同时具有 cracky 和 crumbly 能力，是后期最实用的综合工具。
+
+**步骤8：制作 Tongs（钳子）**
+```
+2x Adze 在铁砧上
+→ Tongs
+```
+> 只有 Annealed/Tempered 状态的钳子才能夹取热物品。
+> 高温物品在背包中**紧邻** Tongs 时，Tongs 会承受磨损来保护玩家。
+
+**步骤9：淬火到 Tempered**
+```
+Hot 工具头 + 接触冷却剂（水、湿海绵、河流）
+→ Tempered 状态（最强！）
+```
+
+#### Lode 工具能力对比
+
+| 工具 | Annealed | Tempered | 提升 |
+|------|----------|----------|------|
+| Mallet | thumpy=4 | thumpy=5 | +1 |
+| Spade | crumbly=4 | crumbly=5 | +1 |
+| Hatchet | choppy=4 | choppy=5 | +1 |
+| Pick | cracky=4 | cracky=5 | +1 |
+| Mattock | cracky+crumbly=4 | cracky+crumbly=5 | +1 |
+
+> **策略建议**：
+> - 第一批 Prill 优先制作 **Tongs**（安全搬运）和 **Pick**（挖掘 deeper）
+> -  always 淬火到 Tempered 状态再使用
+> -  Hot 物品不要直接放入背包，先用 Tongs 夹取
+
+---
+
+### 10.6 阶段五：光源与永久照明
+
+#### 火把的局限
+- 基础寿命 **120 秒**（约2分钟），带随机波动
+- 4个亮度阶段：torch_lit_1 (亮度7) → torch_lit_4 (亮度4)
+- 遇水/雨熄灭，寿命到期掉落 Ash Lump
+
+#### 建立永久光源
+
+**方案A：Lode Block 光源**
+- Hot Lode Block (`light_source=8`)
+- 但需要保持 Hot 状态，管理麻烦且有危险
+
+**方案B：Lux 系统（推荐）**
+- Lux Cobble 1-8 级自带亮度 (`light_source=2~9`)
+- Lux Cobble 8 会向下泄漏 Flux 液体
+- Flux 液体本身 `light_source=10`
+
+**方案C：灯笼（Lantern）**
+```
+Chromatic Glass + Tote Handle → Lantern (lamp0，空电)
+```
+- 在 Lux Flux 液体附近**自动充电**
+- 在水中**快速放电**
+- 8级电量，最大约48000单位
+- 电量-等级映射为非线性正弦曲线
+
+> **光源规划策略**：
+> 1. 早期：大量制作火把（Coal Lump + Staff）
+> 2. 中期：在基地周围放置 Hot Lode Block 或 Lux Cobble
+> 3. 后期：制作灯笼并建立充电站
+
+---
+
+### 10.7 阶段六：高级工艺与自动化
+
+#### 玻璃制作链
+```
+Sand (沙子)
+  ↓ 在火焰旁加热 (cook)
+Molten Glass (熔融玻璃，液态，damage=3/s)
+  ↓ 冷却 120 秒
+Clear Glass (透明玻璃)
+  ↓ 或：下方有岩浆时冷却
+Float Glass (浮法玻璃，几乎完全透明)
+  ↓ 或：接触冷却剂淬火
+Chromatic Glass (彩色玻璃，不透明)
+  ↓ 或：接触冷却剂 + 流动玻璃
+Crude Glass (粗制玻璃)
+```
+
+#### 光学系统
+```
+Chromatic Glass + chisel=2 (tempered) 锤击
+→ Prism (棱镜)
+
+Chromatic Glass + Hatchet 砍击
+→ 2x Lens (透镜)
+```
+- 透镜和棱镜组成光学网络
+- 激活的透镜可点燃前方可燃物（远程点火！）
+- 用 Eggcorn 可将光学元件粘合
+
+#### 混凝土系统
+```
+原料 + Ash (灰烬) + thumpy 锤击
+→ 混凝土粉末
+
+湿混凝土 + 水 → 湿态
+湿态 + 热源附近 → 固化
+```
+
+#### 海绵系统
+- 干海绵自动吸收周围水源 → Wet Sponge
+- 锤击 Wet Sponge → 干海绵 + 释放水源
+- 背包中有干海绵时，水下呼吸回复速度加倍
+- 活海绵可在水中生长繁殖（colony 最大20个）
+
+---
+
+### 10.8 阶段七：探索深层与 Lux 升级
+
+#### 深层挑战
+- **-64 层以下**：Hard Stone 开始出现，需要 cracky≥3 的工具
+- **-128 层以下**：岩浆 Blob 生成概率增加
+- **-256 层以下**：Lux Stone 开始出现
+- 越深的地牢战利品越好（`y < -128` 生成概率增加）
+
+#### Lux 工具升级
+将 Tempered Lode 工具浸泡在 Lux Flux 液体中：
+- 所有工具能力 **+1~+2**
+- 自带 `lux_emit` 发光效果
+- 使用寿命大幅降低为 **0.125x**（高风险高回报）
+
+#### Amalgam 转化
+```
+Amalgamation (岩浆淬火产物)
+  ↓ 在 Lux Flux 中浸泡 12500 单位时间
+Lux Cobble
+```
+
+---
+
+### 10.9 完整生存检查清单
+
+#### 第1天（游戏内）
+- [ ] 获取至少 6 根 Stick
+- [ ] 制作 Staff（2x Stick）
+- [ ] 成功点火（Staff×Staff = 100%）
+- [ ] 制作 Wooden Hatchet 和 Wooden Mallet
+- [ ] 获取 Plank 并批量生产 Stick
+- [ ] 制作全套木工具（Mallet, Spade, Hatchet, Pick, Adze）
+- [ ] 建立第一个临时避难所（挖个小洞即可）
+
+#### 第2-3天
+- [ ] 找到并种植 Eggcorn（树木种植）
+- [ ] 制作火把（Coal Lump + Staff）
+- [ ] 获取 Stone Chip，升级石工具
+- [ ] 开始地下探索，寻找 Lode Ore
+- [ ] 建立防火隔离带（防止基地火灾）
+
+#### 第4-7天
+- [ ] 建立铁砧锻造点
+- [ ] 成功冶炼第一批 Hot Prill
+- [ ] 制作 Tongs（安全搬运热物品）
+- [ ] 锻造 Tempered Pick（cracky=5）
+- [ ] 制作 Mattock（cracky+crumbly=5）
+
+#### 第8天+
+- [ ] 制作灯笼和充电站
+- [ ] 探索 -128 以下寻找 Lux Stone
+- [ ] 建立光学网络（透镜远程点火）
+- [ ] 制作玻璃和玻璃箱
+- [ ] 建立自动化或半自动化系统
+
+---
+
+### 10.10 关键生存技巧与机制详解
+
+#### 生命值与恢复
+- **最大 HP = 8**（非默认20）
+- **不死保护**：伤害不会一击致死，最低保留 1 HP；再次受击进入濒死状态
+- **恢复机制**：受伤后等待 **4秒**，之后以 **2 HP/秒** 速度自动回血
+- 低生命值时屏幕启用 bloom 泛光效果，热栏显示"受伤"虚拟物品占位
+
+#### 死亡惩罚（YCTIWY）
+- **死亡时掉落背包中一切物品**
+- 没有死亡点标记，必须凭记忆找回
+- 只有 8 格背包，死亡损失极为惨重
+- **策略**：每次深入探险前在基地建立物资储备，不要携带全部家当
+
+#### 坠落与 crush 伤害
+- `falling_node` 组方块无支撑时会自然坠落
+- 坠落的方块对下方玩家造成 **压伤**（基于速度、质量、下落时间）
+- 每步最大处理 50 个坠落实体，防止卡顿
+- **策略**：挖掘时始终注意头顶（沙砾、沙子、浮石）和脚下
+
+#### 水源管理
+- `water_source`：可再生水源，`coolant=1`
+- `river_water_source`：不可再生，`liquid_range=2`
+- `water_gray_source`：人工水源，源头消失后自动消退
+- 湿海绵可释放水源，是移动水源的核心工具
+
+#### 岩浆与淬火
+- 岩浆源 (`lava_source`)：`damage_per_second=8`，`igniter=1`
+- 岩浆接触冷却剂 → **Amalgamation**
+- Amalgam 接触岩浆且未被冷却 → 融化回岩浆
+- 流动岩浆接触冷却剂 → **Pumice（浮石）**
+- 石头被 4+ 岩浆源包围 → 概率融化为岩浆源
+
+#### 资源管理心法
+| 原则 | 说明 |
 |------|------|
-| 资源管理 | 只有8格背包，每次外出必须精心规划携带物品 |
-| 死亡规避 | YCTIWY 意味着死亡损失一切，建立安全屋和物资储备至关重要 |
-| 火焰管理 | 火焰会蔓延，建立防火隔离带；`/quell` 可全局灭火 |
-| 工具维护 | 注意工具磨损，提前准备替换品 |
-| 光源规划 | 火把寿命有限，尽早建立 Lode/Lux 永久光源 |
-| 坠落警惕 | falling_node 方块无支撑会坠落，挖掘时注意头顶和脚下 |
-| 热源距离 | Hot Lode 会造成辐射伤害，保持安全距离或使用 Tongs |
+| **8格极限** | 只有8格背包，每次外出携带：工具×2、光源×1、食物/备用×1、Tongs（后期）、空位×4 |
+| **死亡预案** | 永远假设会死。基地建立物资储备，身上只带必要物品 |
+| **工具备份** | 木工具廉价，随时做备份。石工具损坏返还木工具 |
+| **火焰隔离** | 火焰会蔓延！基地周围用 Stone/Gravel 建立 3格宽防火带 |
+| **光源冗余** | 火把只有2分钟寿命。深入地下时带双倍数量 |
+| **热源警惕** | Hot Lode 辐射范围8格。看到发光的金属块立刻后退或换 Tongs |
 
 ---
 
